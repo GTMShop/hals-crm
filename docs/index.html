@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>HALS | CRM Implementation Hub</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ec;--card:#fff;--text:#21324c;--muted:#5d6b80;--line:#d9d2c5;--navy:#21324c;--gold:#c8a062;--cream:#f5deb3;--blue:#3d5a8a;--violet:#a8782f;--green:#16803c;--amber:#b45309;--red:#dc2626;--slate:#64748b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#21324c;--card:#2a3d5a;--text:#f3ece0;--muted:#b7c0cf;--line:#40557a;--blue:#9db6e0;--violet:#c8a062;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--slate:#a3b0c4}}
+:root[data-theme="dark"]{--bg:#21324c;--card:#2a3d5a;--text:#f3ece0;--muted:#b7c0cf;--line:#40557a;--blue:#9db6e0;--violet:#c8a062;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--slate:#a3b0c4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.45}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:18px}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:99px;border:1px solid}
+.tag.auto{color:var(--blue);border-color:var(--blue)}
+.tag.man{color:var(--amber);border-color:var(--amber)}
+section{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px;background:var(--card)}
+section h2{font-size:.8rem;letter-spacing:.08em;margin:0 0 12px;text-transform:uppercase}
+#contact h2{color:var(--blue)}#deal h2{color:var(--violet)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.node{flex:1 1 150px;min-width:140px;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer;position:relative;transition:transform .12s,box-shadow .12s}
+.node:hover{transform:translateY(-2px)}
+.node.active{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.node b{display:block;font-size:.95rem}
+.node small{color:var(--muted);font-size:.76rem}
+.node .step{position:absolute;top:-9px;right:10px;background:var(--c);color:var(--bg);font-size:.65rem;font-weight:700;border-radius:99px;padding:1px 7px}
+.arrow{align-self:center;color:var(--muted);font-weight:700}
+.note{font-size:.8rem;color:var(--muted);margin:12px 0 0}
+.note b{color:var(--text)}
+#panel{position:sticky;bottom:0;border:1.5px solid var(--c,var(--line));border-radius:14px;background:var(--card);padding:16px;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+#panel h3{margin:0 0 2px;font-size:1.1rem}
+#panel .kind{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c,var(--muted));font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.grid h4{margin:0 0 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.grid p{margin:0;font-size:.9rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:var(--text)}
+
+.top{background:var(--navy);border-bottom:3px solid var(--gold)}
+.top-in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:8px;padding:4px 8px;height:58px;display:block}
+.brand{color:var(--cream);font-weight:700;letter-spacing:.03em;font-size:.95rem;text-transform:uppercase}
+.brand small{display:block;color:var(--gold);font-weight:600;letter-spacing:.08em;font-size:.7rem}
+h1{color:var(--text)}
+h1::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:8px;border-radius:2px}
+#journey h2{color:var(--gold)}
+#journey svg{display:block;width:100%;max-width:460px;margin:0 auto;overflow:visible}
+.gn{cursor:pointer;color:var(--text)}
+.gn rect{fill:color-mix(in srgb,var(--c) 14%,var(--card));stroke:var(--c);stroke-width:1.3;transition:stroke-width .12s}
+.gn:hover rect{stroke-width:2.6}
+.gn.active rect{stroke-width:3.2;fill:color-mix(in srgb,var(--c) 28%,var(--card))}
+.gn text{fill:var(--text);text-anchor:middle;pointer-events:none}
+.gn .a{font-size:12px;font-weight:600}.gn .b{font-size:9.5px;fill:var(--muted)}
+.lane{fill:color-mix(in srgb,var(--c) 6%,transparent);stroke:var(--c);stroke-opacity:.5}
+.lt{font-size:11px;font-weight:700;letter-spacing:.06em}
+.ar path{stroke:var(--muted);fill:none;stroke-width:1.4}
+.ar .d{stroke-dasharray:4 3}
+.mk{fill:var(--muted)}
+.lb{font-size:9px;fill:var(--muted);text-anchor:middle}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--text);border-bottom-color:var(--gold)}
+#tab-road h2{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.kc span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kc b{font-size:1.02rem}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sb{font:inherit;font-weight:600;border:1.5px solid var(--c);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 14px;cursor:pointer}
+.sb.on{background:var(--c);color:var(--card)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:0;font-size:.88rem}
+.sc0 [data-k='1'],.sc0 [data-k='2'],.sc1 [data-k='0'],.sc1 [data-k='2'],.sc2 [data-k='0'],.sc2 [data-k='1']{display:none}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sc0 [data-k='0'],.sc1 [data-k='1'],.sc2 [data-k='2']{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.gwrap{min-width:680px}
+.gr{display:flex;align-items:center;min-height:30px;border-bottom:1px solid var(--line)}
+.gl{flex:0 0 160px;font-size:.8rem;padding-right:8px}
+.gt{position:relative;flex:1;height:30px;margin:0 8px}
+.gh .gt{display:grid;grid-template-columns:repeat(9,1fr);height:auto}
+.gh .gt span{font-size:.62rem;color:var(--muted);border-left:1px solid var(--line);padding:2px 3px;line-height:1.2}
+.gb{position:absolute;top:12px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--gold) 45%,transparent)}
+.gd{cursor:pointer;position:absolute;top:50%;width:11px;height:11px;border-radius:50%;border:2px solid var(--card);transform:translate(-50%,-50%);opacity:.35;transition:transform .15s,opacity .15s}
+.gd::after{content:'';position:absolute;inset:-8px}
+.gd.s0{background:var(--green)}.gd.s1{background:var(--gold)}.gd.s2{background:var(--red)}
+.sc0 .gd.s0,.sc1 .gd.s1,.sc2 .gd.s2{opacity:1;transform:translate(-50%,-50%) scale(1.6)}
+.j{position:absolute;top:0;bottom:0;border-left:2px dashed var(--red);opacity:.6}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#tab-road ul{margin:0;padding-left:20px;font-size:.9rem}
+#tab-road li{margin:4px 0}
+#tab-lead h2{color:var(--gold)}
+#tab-lead a{color:var(--blue);text-decoration:underline}
+#sk-wrap svg{display:block}
+.sk-l{fill:none;stroke:var(--c);stroke-opacity:.34;transition:stroke-opacity .15s}
+.sk-n{fill:color-mix(in srgb,var(--c) 16%,var(--card));stroke:var(--c);stroke-width:1.6;cursor:pointer;transition:stroke-width .12s}
+.sk-n:hover{stroke-width:3.2}
+.sk-n.on{stroke:var(--text);stroke-width:2.6;fill:color-mix(in srgb,var(--c) 32%,var(--card))}
+.sk-has .sk-l{stroke-opacity:.08}.sk-has .sk-l.on{stroke-opacity:.75}
+.skt{pointer-events:none}
+.skn{font-size:10.5px;font-weight:700;fill:var(--text)}.sks{font-size:9px;fill:var(--muted)}
+#sk-info{position:fixed;z-index:100;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(950px,calc(100% - 24px));max-height:40vh;overflow:auto;border:1.5px solid var(--c,var(--line));border-radius:12px;padding:14px 42px 14px 16px;background:var(--card);box-shadow:0 -4px 28px #0003;font-size:.9rem}
+#sk-close{position:absolute;right:10px;top:8px;border:0;background:transparent;color:var(--text);font-size:24px;cursor:pointer} #sk-info a{color:var(--blue)} #sk-info .chips{margin-top:10px} #sk-wrap svg{min-width:620px} #tab-lead:has(#sk-info:not([hidden])){padding-bottom:40vh} .sk-l{stroke-opacity:.65} .sk-has .sk-l.on{stroke-opacity:1} .sk-l[data-t="lost"]{stroke-opacity:1;stroke-linejoin:round} .sk-loss-base{opacity:.65} .sk-has .sk-loss-base{opacity:.08} .sk-loss-active{opacity:1} .sk-loss-active .sk-l{stroke-opacity:1} .sk-edge-label{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#sk-info .t{font-weight:700;font-size:1rem;margin-bottom:2px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:8px}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.asset-card{display:flex;flex-direction:column;gap:7px;padding:14px}.asset-card p{margin:0;font-size:.85rem}.asset-link{align-self:flex-start;margin-top:auto;padding-top:6px;font-size:.85rem;font-weight:600}.sk-asset{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:.85rem}.sk-asset p{margin:4px 0}.sk-asset a{font-weight:600}
+body{background:#f3f5f9;color:#203047;--bg:#f3f5f9;--card:#fff;--text:#203047;--muted:#65748a;--line:#dce1e9;--blue:#3d5a8a;--violet:#a8782f;--green:#16803c;--amber:#b45309;--red:#dc2626;--slate:#64748b} .portal-side{position:fixed;inset:0 auto 0 0;width:235px;background:#14243b;color:#bac8da;padding:28px 18px;overflow:auto}.portal-brand{font-size:30px;font-weight:800;color:white;letter-spacing:2px}.portal-brand span{color:#c8a062}.portal-sub{font-size:11px;letter-spacing:.06em;line-height:1.6;color:#9caec4}.portal-side nav{display:grid;gap:6px;margin:30px 0}.portal-nav{font:inherit;font-size:14px;text-align:left;color:inherit;background:none;border:0;border-left:3px solid transparent;padding:12px 9px;border-radius:6px;cursor:pointer}.portal-nav.active{background:#31445f;color:white;border-left-color:#c8a062}main{margin:0 0 0 235px;max-width:none;padding:28px 32px 48px}.portal-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:24px}.portal-metrics,.portal-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.portal-metrics h2{font-size:18px;text-transform:none;letter-spacing:0;margin:8px 0}.portal-tiles button{background:var(--card);border:1px solid var(--line);border-radius:9px;text-align:left;padding:18px;color:var(--text);font:inherit;cursor:pointer}.portal-tiles small{display:block;color:var(--muted);margin-top:7px}.portal-filters{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}.portal-filters input,.portal-filters select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:white;color:#203047}#sk-info{left:calc(50% + 117px);width:min(950px,calc(100% - 265px))}#tab-assets a{color:var(--blue)}@media(max-width:700px){.portal-side{position:static;width:auto;padding:16px}.portal-side nav{display:flex;overflow:auto;margin:12px 0}.portal-nav{white-space:nowrap}main{margin:0;padding:18px}#sk-info{left:50%;width:calc(100% - 24px)}}
+</style>
+</head>
+<body>
+
+<aside class="portal-side"><div class="portal-brand">HALS<span>.</span></div><div class="portal-sub">HISPANIC AMERICAN<br/>LEGAL SERVICES</div><nav><button class="portal-nav" data-page="overview">◫  Overview</button><button class="portal-nav" data-page="road">◷  Implementation roadmap</button><button class="portal-nav" data-page="arch">◇  CRM architecture</button><button class="portal-nav" data-page="lead">⇢  Lead journey</button><button class="portal-nav" data-page="assets">▦  HubSpot assets</button><button class="portal-nav" data-page="docs">▤  Documentation</button></nav><div class="portal-sub">CRM IMPLEMENTATION</div></aside><main><div class="portal-top"><span id="crumb">Workspace / Overview</span><span>Private preview · v0.2</span></div><h1 id="portal-title">CRM Implementation Hub</h1><p class="sub" id="portal-desc">Hispanic American Legal Services LTD</p><div id="tab-overview"><div class="portal-metrics"><section><small>Project start</small><h2>Dec 4, 2026</h2></section><section><small>Target go-live</small><h2>Before Jan 1, 2027</h2></section><section><small>Review frequency</small><h2>Tuesdays &amp; Fridays</h2></section></div><section><h2>Project workspaces</h2><div class="portal-tiles"><button data-page="road"><b>Implementation roadmap →</b><small>Scenarios, milestones and weekly plan</small></button><button data-page="arch"><b>CRM architecture →</b><small>Contact lifecycle and deal pipeline</small></button><button data-page="lead"><b>Lead journey →</b><small>Interactive flow and stage details</small></button><button data-page="assets"><b>HubSpot assets →</b><small>Nine linked assets</small></button><button data-page="docs"><b>Documentation →</b><small>Project resources</small></button></div></section></div><div hidden="" id="tab-assets"><section><h2>Asset inventory</h2><p class="note">Links are provided where available; activation and testing have not been verified.</p><div class="portal-filters"><input aria-label="Search assets" id="asset-search" placeholder="Search assets…"/><select aria-label="Asset type" id="asset-type"><option>All</option><option>Workflow</option><option>Form</option><option>Chatbot</option></select></div><div class="asset-grid"><article class="kc asset-card"><span>New · chatbot · Link available</span><b>Saves phone number</b><p>Contact enters CRM via social media; chatflow captures phone number.</p><p><strong>Next steps:</strong> Continue intake follow-up; when engaged, conduct qualification filter.</p><a class="asset-link" href="https://app.hubspot.com/chatflows/50430488/edit/messenger/114409231/build/bot?focusModuleId=85434198" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>New · Form · Link available</span><b>HubSpot intake form</b><p>Contact submits external intake form.</p><p><strong>Next steps:</strong> Set lifecycle to Lead; enroll in intake follow-up.</p><a class="asset-link" href="https://share.hsforms.com/2x5Uf0uhfS4eazBR0EOfMSAv5cti" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead · Workflow · Link available</span><b>Intake workflow</b><p>External form submitted or intake appointment booked.</p><p><strong>Next steps:</strong> Follow up for initial screening; if unsuccessful, move to Cold lead.</p><a class="asset-link" href="https://app.hubspot.com/workflows/52317990/platform/flow/1927018565/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead · Form · Link available</span><b>Internal Intake form</b><p>Intake rep conducts screening call; direct calls may skip initial follow-up.</p><p><strong>Next steps:</strong> Submit internal form. If passed, set Prospect and create Qualified deal; if failed, set Cold lead.</p><a class="asset-link" href="https://u0wew.share.hsforms.com/2v34ZjHErS5y8aHnhUbNRjQ" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: consultation not booked</b><p>Initial filter passed; consultation not booked during intake.</p><p><strong>Next steps:</strong> Follow up to book consultation; if booked, check payment. If unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942188192/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: consultation not paid</b><p>Consultation booked but payment not received.</p><p><strong>Next steps:</strong> Follow up for payment; once paid, send reminders and proceed to consultation. If unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942428955/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: case on hold</b><p>Viable case temporarily unable to progress; deal On hold.</p><p><strong>Next steps:</strong> Set follow-up date. When ready, resume contract signature check; if unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942436460/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: pending signature</b><p>Viable case; contract not signed; deal Pending signature.</p><p><strong>Next steps:</strong> Harold follows up. If signed, mark Won; if unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942429489/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead / Prospect · Workflow · Link available</span><b>Lead requests call during follow-up</b><p>Lead requests a call at any point during follow-up.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1943194987/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article></div><p hidden="" id="asset-empty">No matching assets.</p><p class="note">Validation note: the intake workflow references portal 52317990; the other linked workflows reference portal 50430488. Verify before production use.</p></section></div><div hidden="" id="tab-docs"><section><h2>Project documentation</h2><p><b>CRM Architecture Plan</b> — integrated into this portal.</p><button class="chip" data-page="arch">Open architecture →</button><hr/><p><b>Account handover, testing &amp; acceptance, decision log</b></p><p class="note">Additional documents not attached yet.</p></section></div>
+
+
+
+<div hidden="" id="tab-lead">
+<section id="sk"><h2>Lead journey</h2><p class="note" style="margin:0 0 10px">Tap any stage to see what happens there. Flows run from top to bottom; dashed green arrows show re-engagement paths and red arrows lead to Closed lost. Select a stage for details in the floating bottom panel.</p><div class="scroll"><div id="sk-wrap"></div></div><div aria-label="Selected stage details" hidden="" id="sk-info" role="region"><button aria-label="Close stage details" id="sk-close">×</button><div aria-live="polite" id="sk-detail"></div></div></section>
+<section><h2>Assets</h2><p class="note" style="margin:0 0 12px">Asset register · Links are provided where available; activation and testing have not been verified.</p><div class="asset-grid"><article class="kc asset-card"><span>New · chatbot · Link available</span><b>Saves phone number</b><p>Contact enters CRM via social media; chatflow captures phone number.</p><p><strong>Next steps:</strong> Continue intake follow-up; when engaged, conduct qualification filter.</p><a class="asset-link" href="https://app.hubspot.com/chatflows/50430488/edit/messenger/114409231/build/bot?focusModuleId=85434198" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>New · Form · Link available</span><b>HubSpot intake form</b><p>Contact submits external intake form.</p><p><strong>Next steps:</strong> Set lifecycle to Lead; enroll in intake follow-up.</p><a class="asset-link" href="https://share.hsforms.com/2x5Uf0uhfS4eazBR0EOfMSAv5cti" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead · Workflow · Link available</span><b>Intake workflow</b><p>External form submitted or intake appointment booked.</p><p><strong>Next steps:</strong> Follow up for initial screening; if unsuccessful, move to Cold lead.</p><a class="asset-link" href="https://app.hubspot.com/workflows/52317990/platform/flow/1927018565/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead · Form · Link available</span><b>Internal Intake form</b><p>Intake rep conducts screening call; direct calls may skip initial follow-up.</p><p><strong>Next steps:</strong> Submit internal form. If passed, set Prospect and create Qualified deal; if failed, set Cold lead.</p><a class="asset-link" href="https://u0wew.share.hsforms.com/2v34ZjHErS5y8aHnhUbNRjQ" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: consultation not booked</b><p>Initial filter passed; consultation not booked during intake.</p><p><strong>Next steps:</strong> Follow up to book consultation; if booked, check payment. If unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942188192/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: consultation not paid</b><p>Consultation booked but payment not received.</p><p><strong>Next steps:</strong> Follow up for payment; once paid, send reminders and proceed to consultation. If unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942428955/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: case on hold</b><p>Viable case temporarily unable to progress; deal On hold.</p><p><strong>Next steps:</strong> Set follow-up date. When ready, resume contract signature check; if unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942436460/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Prospect · Workflow · Link available</span><b>Follow-up: pending signature</b><p>Viable case; contract not signed; deal Pending signature.</p><p><strong>Next steps:</strong> Harold follows up. If signed, mark Won; if unsuccessful, close deal lost.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1942429489/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article><article class="kc asset-card"><span>Lead / Prospect · Workflow · Link available</span><b>Lead requests call during follow-up</b><p>Lead requests a call at any point during follow-up.</p><a class="asset-link" href="https://app.hubspot.com/workflows/50430488/platform/flow/1943194987/edit" rel="noopener noreferrer" target="_blank">Open asset ↗</a></article></div><p class="note">Validation note: the intake workflow references portal 52317990; the other linked workflows reference portal 50430488. Verify before production use.</p></section>
+</div>
+<div hidden="" id="tab-arch">
+<div class="legend"><span><span class="tag auto">AUTO</span> automated by the CRM</span><span><span class="tag man">MANUAL</span> handled by a person</span></div>
+<section id="journey"><h2>Customer journey at a glance</h2>
+<svg aria-label="Customer journey from new contact to client" role="img" viewbox="0 0 360 752"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path class="mk" d="M0 0L6 3L0 6Z"></path></marker></defs>
+<rect class="lane" height="268" rx="10" style="--c:var(--blue)" width="350" x="5" y="5"></rect><text class="lt" fill="var(--blue)" x="18" y="25">CONTACT LIFECYCLE</text>
+<rect class="lane" height="345" rx="10" style="--c:var(--violet)" width="350" x="5" y="290"></rect><text class="lt" fill="var(--violet)" x="18" y="310">DEAL PIPELINE</text>
+<rect class="lane" height="102" rx="10" style="--c:var(--green)" width="350" x="5" y="645"></rect><text class="lt" fill="var(--green)" x="225" y="676">AFTER WIN</text><text class="lb" style="text-anchor:start" x="225" y="690">Case work moves to</text><text class="lb" style="text-anchor:start" x="225" y="702">Docketwise</text>
+<g class="ar" marker-end="url(#ah)"><path d="M112 78V101" marker-end="url(#ah)"></path><path d="M112 139V170" marker-end="url(#ah)"></path><path d="M205 120H287V143" marker-end="url(#ah)"></path><path d="M112 208V240" marker-end="url(#ah)"></path><path d="M112 272V324" marker-end="url(#ah)"></path><path d="M112 358V378" marker-end="url(#ah)"></path><path d="M112 412V432" marker-end="url(#ah)"></path><path d="M112 466V500" marker-end="url(#ah)"></path><path d="M205 449H287V500" marker-end="url(#ah)"></path><path d="M112 534V582" marker-end="url(#ah)"></path><path d="M20 449H12V599H20" marker-end="url(#ah)"></path><path d="M205 449H349V599H341" marker-end="url(#ah)"></path><path class="d" d="M233 517H205" marker-end="url(#ah)"></path><path d="M112 616V653" marker-end="url(#ah)"></path><path d="M112 683V700" marker-end="url(#ah)"></path></g>
+<text class="lb" x="275" y="103">No response /</text><text class="lb" x="275" y="114">Filter failed</text>
+<g class="gn" data-id="new" style="--c:var(--blue)"><rect height="38" rx="6" width="185" x="20" y="40"></rect><text class="a" x="112" y="56">New</text><text class="b" x="112" y="69">CRM entry · auto message</text></g>
+<g class="gn" data-id="lead" style="--c:var(--blue)"><rect height="38" rx="6" width="185" x="20" y="101"></rect><text class="a" x="112" y="117">Lead</text><text class="b" x="112" y="130">Form or meeting · manual filter</text></g>
+<g class="gn" data-id="prospect" style="--c:var(--blue)"><rect height="38" rx="6" width="185" x="20" y="170"></rect><text class="a" x="112" y="186">Prospect</text><text class="b" x="112" y="199">Initial filter passed</text></g>
+<g class="gn" data-id="cold" style="--c:var(--slate)"><rect height="38" rx="6" width="108" x="233" y="143"></rect><text class="a" x="287" y="159">Cold lead</text><text class="b" x="287" y="172">Nurture campaign</text></g>
+<g class="gn" data-id="qualified" style="--c:var(--green)"><rect height="32" rx="6" width="185" x="20" y="240"></rect><text class="a" style="font-size:10.5px" x="112" y="260">CREATE DEAL · ASSIGN LAWYER</text></g>
+<g class="gn" data-id="qualified" style="--c:var(--violet)"><rect height="34" rx="6" width="185" x="20" y="324"></rect><text class="a" x="112" y="345">Qualified</text></g>
+<g class="gn" data-id="booked" style="--c:var(--violet)"><rect height="34" rx="6" width="185" x="20" y="378"></rect><text class="a" x="112" y="399">Meeting booked</text></g>
+<g class="gn" data-id="completed" style="--c:var(--violet)"><rect height="34" rx="6" width="185" x="20" y="432"></rect><text class="a" x="112" y="453">Meeting completed</text></g>
+<g class="gn" data-id="pending" style="--c:var(--amber)"><rect height="34" rx="6" width="185" x="20" y="500"></rect><text class="a" x="112" y="521">Pending signature</text></g>
+<g class="gn" data-id="hold" style="--c:var(--amber)"><rect height="34" rx="6" width="108" x="233" y="500"></rect><text class="a" x="287" y="521">On hold</text></g>
+<text class="lb" x="287" y="548">Follow-up task</text>
+<g class="gn" data-id="won" style="--c:var(--green)"><rect height="34" rx="6" width="185" x="20" y="582"></rect><text class="a" x="112" y="603">Contract signed (won)</text></g>
+<g class="gn" data-id="lost" style="--c:var(--red)"><rect height="34" rx="6" width="108" x="233" y="582"></rect><text class="a" x="287" y="603">Closed lost</text></g>
+<text class="lb" x="287" y="630">contact → Cold lead</text>
+<g class="gn" data-id="client" style="--c:var(--green)"><rect height="30" rx="6" width="185" x="20" y="653"></rect><text class="a" x="112" y="672">Client</text></g>
+<g class="gn" style="--c:var(--slate);cursor:default"><rect height="30" rx="6" width="185" x="20" y="700"></rect><text class="a" style="font-size:11px" x="112" y="719">Docketwise</text></g>
+</svg>
+<p class="note" style="text-align:center">Tap any stage for its trigger, actions and next steps. Dashed arrow: On hold re-enters at Pending signature.</p></section>
+<section id="contact"><h2>Contact lifecycle</h2><div class="flow" id="f-contact"></div>
+<p class="note"><b>Prospect</b> creates the associated deal (starts the deal pipeline). <b>Cold lead</b> can be reached from Lead (no response / filter failed) or from a Closed Lost deal.</p></section>
+<section id="deal"><h2>Deal pipeline</h2><div class="flow" id="f-deal"></div>
+<p class="note"><b>Meeting completed</b> branches four ways: Contract signed, Pending signature, On hold, or Closed lost.</p></section>
+</div>
+<div class="sc1" id="tab-road">
+<section><h2>HubSpot implementation roadmap</h2><div class="cards"><div class="kc"><span>Start</span><b>Dec 4, 2026</b></div><div class="kc"><span>Target go-live</span><b>Before Jan 1, 2027</b></div><div class="kc"><span>Review frequency</span><b>Tuesdays and Fridays</b></div></div></section>
+<section><h2>Scenario</h2><div class="seg" id="seg"></div><div class="cards" id="r-result"></div></section>
+<section><h2>Timeline</h2><div class="scroll"><div class="gwrap" id="r-gantt"></div></div><div class="lg"><span><i style="background:var(--green)"></i>Best case</span><span><i style="background:var(--gold)"></i>Most likely</span><span><i style="background:var(--red)"></i>Worst case</span><span>Dashed red line: Jan 1 original target</span><span>Click a dot to switch scenario</span></div></section>
+<section><h2>Milestones</h2><div class="scroll"><table id="r-table"></table></div></section>
+<section><h2>Weekly plan</h2><div class="scroll"><table id="r-weeks"></table></div></section>
+</div>
+<div hidden="" id="panel"></div>
+<footer>Hispanic American Legal Services LTD · CRM Implementation Hub · Preview v0.2</footer>
+</main>
+<script>
+const S=[
+{id:'new',lane:'contact',n:'New',s:'Just entered the CRM',c:'--blue',
+ entry:'Contact is created in the CRM (any source).',
+ act:'Automatic message asks them to call, submit a form, or book a meeting with the intake person.',type:'auto',
+ next:[['lead','Form submitted or meeting booked → Lead']]},
+{id:'lead',lane:'contact',n:'Lead',s:'Showed interest',c:'--blue',
+ entry:'Form submitted or intake meeting booked.',
+ act:'Manual follow-up for the initial filter (qualification check).',type:'man',
+ next:[['prospect','Filter passed → Prospect'],['cold','No response or filter failed → Cold lead']]},
+{id:'prospect',lane:'contact',n:'Prospect',s:'Filter passed',c:'--blue',
+ entry:'Lead qualified (initial filter passed).',
+ act:'Create the deal, assign it to a lawyer, and book the meeting or send the meeting link.',type:'auto',
+ next:[['qualified','Deal created → Deal: Qualified']]},
+{id:'client',lane:'contact',n:'Client',s:'Deal closed won',c:'--green',
+ entry:'Deal reaches Contract signed (won).',
+ act:'Case work starts in Docketwise.',type:'auto',
+ next:[]},
+{id:'cold',lane:'contact',n:'Cold lead',s:'Future nurture',c:'--slate',
+ entry:'No response, filter failed, or deal closed lost.',
+ act:'Add to a nurture campaign.',type:'auto',
+ next:[]},
+
+{id:'qualified',lane:'deal',n:'Qualified',s:'Passed the filter',c:'--violet',
+ entry:'Deal created from a Prospect.',
+ act:'Book the meeting with the assigned lawyer.',type:'man',
+ next:[['booked','Meeting booked successfully → Meeting booked']]},
+{id:'booked',lane:'deal',n:'Meeting booked',s:'Confirmed',c:'--violet',
+ entry:'Meeting booked successfully.',
+ act:'Send reminders before the meeting.',type:'auto',
+ next:[['completed','Meeting takes place → Meeting completed']]},
+{id:'completed',lane:'deal',n:'Meeting completed',s:'Classify outcome',c:'--violet',
+ entry:'Meeting with the lawyer has taken place.',
+ act:'Check whether the contract was signed, is pending signature, dropped, or on hold, and classify the deal.',type:'man',
+ next:[['won','Signed'],['pending','Awaiting signature'],['hold','Qualified, but time constraint'],['lost','Dropped']]},
+{id:'hold',lane:'deal',n:'On hold',s:'Time constraint',c:'--amber',
+ entry:'Client is qualified but cannot move forward yet.',
+ act:'Set a follow-up date and create a task for it.',type:'man',
+ next:[['pending','Follow-up date reached → Pending signature']]},
+{id:'pending',lane:'deal',n:'Pending signature',s:'Follow up',c:'--amber',
+ entry:'Contract sent, not yet signed.',
+ act:'Follow up with the client until signed or dropped.',type:'man',
+ next:[['won','Signed'],['lost','Dropped']]},
+{id:'won',lane:'deal',n:'Contract signed (won)',s:'Closed won',c:'--green',
+ entry:'Contract signed.',
+ act:'Contact lifecycle becomes Client and the case moves to Docketwise to start the work.',type:'auto',
+ next:[['client','Contact → Client']]},
+{id:'lost',lane:'deal',n:'Closed lost',s:'Lost',c:'--red',
+ entry:'Client dropped or declined.',
+ act:'Set the contact lifecycle stage to Cold lead.',type:'auto',
+ next:[['cold','Contact → Cold lead (nurture)']]}
+];
+const order={contact:['new','lead','prospect','client','cold'],deal:['qualified','booked','completed','hold','pending','won','lost']};
+const by=Object.fromEntries(S.map(x=>[x.id,x]));
+const $=s=>document.querySelector(s);
+function render(){
+ for(const lane in order){
+  const f=$('#f-'+lane);f.innerHTML='';
+  order[lane].forEach((id,i)=>{
+   const x=by[id],b=document.createElement('button');
+   b.className='node';b.dataset.id=id;b.style.setProperty('--c','var('+x.c+')');
+   b.innerHTML='<span class="step">'+(i+1)+'</span><b>'+x.n+'</b><small>'+x.s+'</small>';
+   b.onclick=()=>select(id);f.appendChild(b);
+  });
+ }
+}
+function select(id){
+ const x=by[id];
+ document.querySelectorAll('.node').forEach(n=>n.classList.toggle('active',n.dataset.id===id));
+ document.querySelectorAll('.gn[data-id]').forEach(n=>n.classList.toggle('active',n.dataset.id===id&&!n.querySelector('text[style]')));
+ const p=$('#panel');p.style.setProperty('--c','var('+x.c+')');
+ const nx=x.next.length?x.next.map(t=>'<button class="chip" data-t="'+t[0]+'">'+t[1]+'</button>').join(''):'<span style="color:var(--muted);font-size:.9rem">End of this path.</span>';
+ p.innerHTML='<div class="kind">'+(x.lane==='contact'?'Contact lifecycle':'Deal pipeline')+'</div><h3>'+x.n+'</h3>'+
+ '<div class="grid"><div><h4>Trigger</h4><p>'+x.entry+'</p></div>'+
+ '<div><h4>What happens</h4><p><span class="tag '+x.type+'">'+(x.type==='auto'?'AUTO':'MANUAL')+'</span> '+x.act+'</p></div>'+
+ '<div><h4>Moves to</h4><div class="chips">'+nx+'</div></div></div>';
+ p.querySelectorAll('.chip').forEach(c=>c.onclick=()=>select(c.dataset.t));
+}
+document.querySelectorAll('.gn[data-id]').forEach(g=>g.onclick=()=>select(g.dataset.id));
+const SC=[['Best case','--green'],['Most likely','--gold'],['Worst case','--red']];
+const MS=[['Architecture validation and approval','Dec 4','Dec 8','Dec 11'],['Production migration','Dec 8','Dec 11','Dec 15'],['Production testing and validation','Dec 8','Dec 15','Dec 18'],['Integrations and technical adjustments','Dec 10','Dec 18','Dec 21'],['End-user training','Dec 11','Dec 18','Dec 22'],['Final corrections and operational readiness','Dec 11','Dec 22','Dec 29'],['Official go-live','Dec 11','Dec 22','Dec 29'],['Employee feedback and optimization','Dec 18','Dec 29','Jan 5'],['Reporting and dashboards','Jan 11','Jan 22','Jan 29']];
+const WK=[['Dec 4–10','Architecture approved, migrated and integrated','Architecture approved, migration underway','Architecture corrections'],['Dec 11–17','Go-live and operational adoption','Migration and production testing','Architecture approval and migration'],['Dec 18–24','Employee feedback and optimization','Training, final corrections and go-live','Integration corrections and training'],['Dec 25–31','Operational adoption','Employee feedback and optimization','Final corrections and go-live'],['Jan 1–7','Operational adoption','Operational adoption','Employee feedback and optimization'],['Jan 8–14','Reporting and dashboards','Operational adoption','Operational adoption'],['Jan 15–21','Continuous optimization','Operational adoption','Operational adoption'],['Jan 22–28','Continuous optimization','Reporting and dashboards','Operational adoption'],['Jan 29–Feb 4','Continuous optimization','Continuous optimization','Reporting and dashboards']];
+const GL=[['Dec 11','1 week','Minimal corrections','21 days'],['Dec 22','2.5 weeks','Moderate corrections','10 days'],['Dec 29','3.5 weeks','Multiple correction cycles','3 days']];
+const di=s=>{const[m,d]=s.split(' ');return m==='Dec'?+d-4:+d+27};
+const pc=i=>((i+.5)/63*100).toFixed(2);
+const heads='<tr><th>Period / milestone</th>'+SC.map((s,k)=>'<th data-k="'+k+'">'+s[0]+'</th>').join('')+'</tr>';
+$('#r-table').innerHTML=heads+MS.map(r=>'<tr><td>'+r[0]+'</td>'+[1,2,3].map(i=>'<td data-k="'+(i-1)+'">'+r[i]+'</td>').join('')+'</tr>').join('');
+$('#r-weeks').innerHTML=heads+WK.map(r=>'<tr><td><b>'+r[0]+'</b></td>'+[1,2,3].map(i=>'<td data-k="'+(i-1)+'">'+r[i]+'</td>').join('')+'</tr>').join('');
+$('#r-gantt').innerHTML='<div class="gr gh"><div class="gl"></div><div class="gt">'+WK.map(w=>'<span>'+w[0]+'</span>').join('')+'</div></div>'+MS.map(r=>{const v=[1,2,3].map(i=>di(r[i]));return '<div class="gr"><div class="gl">'+r[0]+'</div><div class="gt"><div class="j" style="left:'+pc(28)+'%"></div><div class="gb" style="left:'+pc(v[0])+'%;width:'+(pc(v[2])-pc(v[0]))+'%"></div>'+v.map((x,k)=>'<i class="gd s'+k+'" title="'+SC[k][0]+': '+r[k+1]+'" style="left:'+pc(x)+'%"></i>').join('')+'</div></div>'}).join('');
+function setSc(k){
+ $('#tab-road').className='sc'+k;
+ document.querySelectorAll('.sb').forEach((b,i)=>b.classList.toggle('on',i===k));
+ const g=GL[k];
+ $('#r-result').innerHTML=[['Go-live date',g[0]+(k===1?'':'')],['Time from start',g[1]],['Corrections',g[2]],['Buffer before Jan 1',g[3]]].map(c=>'<div class="kc"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('');
+}
+$('#seg').innerHTML=SC.map((s,k)=>'<button class="sb" style="--c:var('+s[1]+')">'+s[0]+'</button>').join('');
+document.querySelectorAll('.sb').forEach((b,i)=>b.onclick=()=>setSc(i));
+$('#r-gantt').onclick=e=>{const d=e.target.closest('.gd');if(d)setSc(['s0','s1','s2'].findIndex(c=>d.classList.contains(c)))};
+setSc(1);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+ const t=b.dataset.t;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ $('#tab-lead').hidden=t!=='lead';$('#tab-arch').hidden=t!=='arch';$('#tab-road').hidden=t!=='road';$('#panel').hidden=t!=='arch';
+ if(t!=='lead') $('#sk-info').hidden=true;
+  window.scrollTo(0,0);
+});
+(function(){
+const K=2.4,PX=6,PY=10,LW=104,SP=10,CH=62,LV=122;
+const FORM='https://share.hsforms.com/2x5Uf0uhfS4eazBR0EOfMSAv5cti',WF='https://app.hubspot.com/workflows/52317990/platform/flow/1927018565/edit';
+const A=(u,t)=>`<a href='${u}' target='_blank' rel='noopener'>${t}</a>`;
+const NR='';
+ const assetRegister={"social": ["New", "Contact enters CRM via social media; chatflow captures phone number.", "Continue intake follow-up; when engaged, conduct qualification filter.", "https://app.hubspot.com/chatflows/50430488/edit/messenger/114409231/build/bot?focusModuleId=85434198", "chatbot", "Saves phone number"], "form": ["New", "Contact submits external intake form.", "Set lifecycle to Lead; enroll in intake follow-up.", "https://share.hsforms.com/2x5Uf0uhfS4eazBR0EOfMSAv5cti", "Form", "HubSpot intake form"], "followup": ["Lead", "External form submitted or intake appointment booked.", "Follow up for initial screening; if unsuccessful, move to Cold lead.", "https://app.hubspot.com/workflows/52317990/platform/flow/1927018565/edit", "Workflow", "Intake workflow"], "filter": ["Lead", "Intake rep conducts screening call; direct calls may skip initial follow-up.", "Submit internal form. If passed, set Prospect and create Qualified deal; if failed, set Cold lead.", "https://u0wew.share.hsforms.com/2v34ZjHErS5y8aHnhUbNRjQ", "Form", "Internal Intake form"], "fu1": ["Prospect", "Initial filter passed; consultation not booked during intake.", "Follow up to book consultation; if booked, check payment. If unsuccessful, close deal lost.", "https://app.hubspot.com/workflows/50430488/platform/flow/1942188192/edit", "Workflow", "Follow-up: consultation not booked"], "fu2": ["Prospect", "Consultation booked but payment not received.", "Follow up for payment; once paid, send reminders and proceed to consultation. If unsuccessful, close deal lost.", "https://app.hubspot.com/workflows/50430488/platform/flow/1942428955/edit", "Workflow", "Follow-up: consultation not paid"], "hold": ["Prospect", "Viable case temporarily unable to progress; deal On hold.", "Set follow-up date. When ready, resume contract signature check; if unsuccessful, close deal lost.", "https://app.hubspot.com/workflows/50430488/platform/flow/1942436460/edit", "Workflow", "Follow-up: case on hold"], "pending": ["Prospect", "Viable case; contract not signed; deal Pending signature.", "Harold follows up. If signed, mark Won; if unsuccessful, close deal lost.", "https://app.hubspot.com/workflows/50430488/platform/flow/1942429489/edit", "Workflow", "Follow-up: pending signature"], "client": ["Client", "Legal contract signed; deal Closed won.", "Set lifecycle to Client; hand off case to Docketwise. Integration deferred.", null, null, null], "lost": ["Cold lead", "No response, failed screening, or deal Closed lost.", "End active follow-up; future nurture campaign (not yet designed). Close deal only if one exists.", null, null, null]};
+ function primaryAssetDetails(id){const r=assetRegister[id];if(!r)return '';const [stage,desc,next,url,type,name]=r;return `<div class="sk-asset">${name?`<strong>${esc(name)}</strong> · ${esc(type)}${url?` · ${A(url,'Open asset ↗')}`:' · Link not provided'}`:''}<p>${esc(desc)}</p><p><strong>Next steps:</strong> ${esc(next)}</p></div>`;}
+function assetDetails(id){return primaryAssetDetails(id)+(['followup','fu1','fu2','hold','pending'].includes(id)?`<div class="sk-asset"><strong>Lead requests call during follow-up</strong> · Workflow · ${A('https://app.hubspot.com/workflows/50430488/platform/flow/1943194987/edit','Open asset ↗')}<p>Lead requests a call at any point during follow-up.</p></div>`:'');}
+const N=[
+['social',0,'--blue','Social media','New · chatflow saves phone',`Contacted us via social media. <strong>Contact stage: New.</strong> The chatflow saves their phone number and continues to follow up.`],
+['form',0,'--blue','Intake form','Stage: Lead',`Submitted the external intake form (${A(FORM,'open form')}). <strong>Contact stage: Lead.</strong> Continues to follow-up.`],
+['call',0,'--blue','Direct line call','Skips follow-up',`Called the direct line. Goes straight to the initial qualification filter.`],
+['followup',1,'--blue','Follow-up','Intake workflow',`Enrolled into the Intake workflow for follow-up (${A(WF,'open workflow')}).`],
+['filter',2,'--violet','Qualification filter','Intake rep call + internal form',`Call with an intake rep. The rep saves the required info by submitting the internal intake form. <strong>Passed:</strong> Contact stage Prospect, Deal stage Qualified. <strong>Failed:</strong> Contact stage Cold lead; close the deal as lost only if one exists.`],
+['prospect',3,'--violet','Filter passed','Prospect · Qualified',`<strong>Contact stage: Prospect. Deal stage: Qualified.</strong> Next: Book consultation.`],
+['failed1',3,'--red','Filter failed','Cold lead · Closed lost',`<strong>Contact stage: Cold lead. Deal stage: Closed lost.</strong>`],
+['booked',4,'--violet','Booked on the call?','Book consultation',`Check if the consultation was booked during the call. <strong>Yes:</strong> check if it was paid. <strong>No:</strong> enroll into a follow-up workflow.${NR}`],
+['paid',5,'--violet','Consultation paid?','Yes: send reminders',`Check if the consultation was paid. <strong>Yes:</strong> send reminders and go to Meeting completed. <strong>No:</strong> enroll into a follow-up workflow.${NR}`],
+['fu1',5,'--amber','Not booked','Follow-up · workflow linked',`Consultation was not booked during the call. Enrolled into a follow-up workflow.${NR}`],
+['meeting',6,'--violet','Meeting completed','Worth pursuing?',`Meeting completed. Check if the case is worth pursuing. <strong>No:</strong> Cold lead / Closed lost. <strong>Yes:</strong> check if the case is on hold.`],
+['fu2',6,'--amber','Not paid','Follow-up · workflow linked',`Consultation was not paid. Enrolled into a follow-up workflow.${NR}`],
+['onhold',7,'--violet','Worth pursuing','On hold?',`Check if the case is on hold. <strong>Yes:</strong> Contact stage Prospect, Deal stage On hold, enroll in follow-up. <strong>No:</strong> check if the contract was signed.`],
+['cold2',7,'--red','Not worth pursuing','Cold lead · Closed lost',`<strong>Contact stage: Cold lead. Deal stage: Closed lost.</strong>`],
+['signed',8,'--violet','Not on hold','Contract signed?',`Check if the contract was signed. <strong>No:</strong> Contact stage Prospect, Deal stage Pending signature, enroll in follow-up. <strong>Yes:</strong> Contact stage Client, Deal stage Won.`],
+['hold',8,'--amber','On hold','Prospect · follow-up',`<strong>Contact stage: Prospect. Deal stage: On hold.</strong> Enrolled into a follow-up workflow.${NR}`],
+['client',9,'--green','Contract signed','Client · Won',`<strong>Contact stage: Client. Deal stage: Won.</strong>`],
+['pending',9,'--amber','Pending signature','Prospect · follow-up',`<strong>Contact stage: Prospect. Deal stage: Pending signature.</strong> Enrolled into a follow-up workflow.${NR}`]
+];
+ // Explicit routing: each follow-up has a recovery and a terminal loss path.
+ const pos={social:[70,20],form:[270,20],call:[470,20],followup:[170,130],filter:[370,240],prospect:[370,350],booked:[370,460],paid:[370,570],fu1:[90,570],meeting:[370,680],fu2:[90,680],onhold:[370,790],signed:[370,900],hold:[90,900],client:[370,1010],pending:[90,1010],lost:[570,1140]};
+ const nm={};N.filter(a=>pos[a[0]]).forEach(a=>nm[a[0]]={id:a[0],c:a[2],name:a[3],sub:a[4],info:a[5],x:pos[a[0]][0],y:pos[a[0]][1]});
+ nm.lost={id:'lost',c:'--red',name:'Closed lost',sub:'Cold lead · terminal outcome',info:'Contact stage: Cold lead. Deal stage: Closed lost if a deal exists; otherwise no deal is created. Active follow-up ends.',x:570,y:1140};
+ const edges=[['social','followup'],['form','followup'],['call','filter'],['followup','filter','Re-engages','recover'],['filter','prospect','Passed'],['prospect','booked'],['booked','paid','Yes'],['booked','fu1','No'],['paid','meeting','Yes'],['paid','fu2','No'],['meeting','onhold','Yes'],['onhold','signed','No'],['onhold','hold','Yes'],['signed','client','Yes'],['signed','pending','No'],['fu1','paid','Books','recover'],['fu2','meeting','Pays','recover'],['hold','signed','Ready','recover'],['pending','client','Signs','recover'],['followup','lost','No response','loss'],['filter','lost','Failed','loss'],['meeting','lost','Not worth pursuing','loss'],['fu1','lost','No booking','loss'],['fu2','lost','No payment','loss'],['hold','lost','Drops','loss'],['pending','lost','Drops','loss']];
+ const w=170,h=64,W=800,H=1225;
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const wrap=(s,n)=>{const o=[];let c='';s.split(' ').forEach(v=>{if(c&&(c+' '+v).length>n){o.push(c);c=v}else c=c?c+' '+v:v});if(c)o.push(c);return o};
+ let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;margin:auto" aria-label="Lead journey flowchart"><defs>${['normal','recover','loss'].map((k,i)=>`<marker id="sk-${k}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--${['muted','green','red'][i]})"/></marker>`).join('')}</defs>`;
+
+ edges.forEach(([a,b,label='',kind='normal'])=>{const u=nm[a],v=nm[b];let d,lx,ly;const x=u.x+w/2,y=u.y+h,tx=v.x+w/2,ty=v.y;
+ if(kind==='loss'){const left=u.x<370;const rail=left?35:755;const sy=u.y+h/2;const start=left?u.x:u.x+w;d=`M${start} ${sy} H${rail} V1110 H${tx} V${ty}`;}
+ else if(kind==='recover'&&a!=='followup'){const sy=u.y+22;d=`M${u.x+w} ${sy} H${v.x-12} V${v.y+22} H${v.x}`;lx=(u.x+w+v.x)/2;ly=sy-6;}
+ else {const mid=(y+ty)/2;d=`M${x} ${y} V${mid} H${tx} V${ty}`;lx=(x+tx)/2;ly=mid-5;}
+ const color=kind==='loss'?'--red':kind==='recover'?'--green':'--muted';svg+=`<path class="sk-l" data-s="${a}" data-t="${b}" style="--c:var(${color})" stroke-width="${kind==='loss'?2:2.2}" ${kind==='recover'?'stroke-dasharray="5 3"':''} marker-end="url(#sk-${kind})" d="${d}"><title>${esc(u.name+' → '+v.name+' '+label)}</title></path>`;if(label&&kind!=='loss')svg+=`<text class="sk-edge-label" text-anchor="middle" x="${lx}" y="${ly}">${esc(label)}</text>`;
+ });
+ Object.values(nm).forEach(n=>{svg+=`<g><rect class="sk-n" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.name)}" x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="9" style="--c:var(${n.c})"/><text class="skt" text-anchor="middle">`;const lines=wrap(n.name,24).map(t=>[t,'skn']).concat(wrap(n.sub,28).map(t=>[t,'sks']));lines.forEach(([t,c],i)=>svg+=`<tspan class="${c}" x="${n.x+w/2}" y="${n.y+h/2-(lines.length-1)*6+i*12+4}">${esc(t)}</tspan>`);svg+='</text></g>';});
+ const wrapEl=$('#sk-wrap');wrapEl.innerHTML=svg+'</svg>';
+ const graph=wrapEl.firstChild, ns='http://www.w3.org/2000/svg';
+ const lossBase=document.createElementNS(ns,'g'),lossActive=document.createElementNS(ns,'g');
+ lossBase.setAttribute('class','sk-loss-base');lossActive.setAttribute('class','sk-loss-active');
+ const firstNode=graph.querySelector('.sk-n').parentNode;
+ graph.insertBefore(lossBase,firstNode);graph.insertBefore(lossActive,firstNode);
+ const lossPaths=Array.from(graph.querySelectorAll('.sk-l[data-t="lost"]'));
+ lossPaths.forEach(p=>lossBase.appendChild(p));
+ function highlightLoss(id){lossActive.replaceChildren();lossPaths.forEach(p=>{if(p.dataset.s===id||p.dataset.t===id){const clone=p.cloneNode(true);clone.classList.add('on');lossActive.appendChild(clone)}});}
+
+ function show(id){const n=nm[id],graph=wrapEl.firstChild;graph.classList.add('sk-has');highlightLoss(id);graph.querySelectorAll('.sk-l').forEach(p=>p.classList.toggle('on',p.dataset.s===id||p.dataset.t===id));graph.querySelectorAll('.sk-n').forEach(r=>r.classList.toggle('on',r.dataset.id===id));const inf=$('#sk-info');inf.style.setProperty('--c','var('+n.c+')');$('#sk-detail').innerHTML=`<div class="t">${n.name} · ${n.sub}</div>${n.info}${assetDetails(id)}<div class="chips">${edges.filter(e=>e[0]===id).map(e=>`<button class="chip" data-next="${e[1]}">${e[2]?e[2]+' → ':''}${nm[e[1]].name}</button>`).join('')}</div>`;inf.hidden=false;$('#sk-detail').querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>show(b.dataset.next));}
+ wrapEl.onclick=e=>{const el=e.target.closest('[data-id]');if(el)show(el.dataset.id)};
+ wrapEl.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.id){e.preventDefault();show(e.target.dataset.id)}};
+ $('#sk-close').onclick=()=>{$('#sk-info').hidden=true;highlightLoss(null);wrapEl.firstChild.classList.remove('sk-has');wrapEl.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sk-info').hidden)$('#sk-close').click()});
+
+})();
+render();select('new');
+</script>
+<script>
+const portalNames={overview:'Overview',road:'Implementation roadmap',arch:'CRM architecture',lead:'Lead journey',assets:'HubSpot assets',docs:'Documentation'};
+function portalGo(t){Object.keys(portalNames).forEach(k=>document.getElementById('tab-'+k).hidden=k!==t);document.getElementById('panel').hidden=t!=='arch';if(t!=='lead')document.getElementById('sk-close').click();document.querySelectorAll('.portal-nav').forEach(b=>{b.classList.toggle('active',b.dataset.page===t);b.setAttribute('aria-current',b.dataset.page===t?'page':'false')});document.getElementById('crumb').textContent='Workspace / '+portalNames[t];document.getElementById('portal-title').textContent=t==='overview'?'CRM Implementation Hub':portalNames[t];document.getElementById('portal-desc').textContent=t==='arch'?'Contact lifecycle and deal pipeline. Tap any stage to explore its logic.':'Hispanic American Legal Services LTD';window.scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>portalGo(b.dataset.page)));
+function filterAssets(){let q=document.getElementById('asset-search').value.toLowerCase(),t=document.getElementById('asset-type').value.toLowerCase(),n=0;document.querySelectorAll('#tab-assets .asset-card').forEach(c=>{c.hidden=!(c.textContent.toLowerCase().includes(q)&&(t==='all'||c.querySelector('span').textContent.toLowerCase().includes(t)));if(!c.hidden)n++});document.getElementById('asset-empty').hidden=n!==0}document.getElementById('asset-search').addEventListener('input',filterAssets);document.getElementById('asset-type').addEventListener('change',filterAssets);portalGo('overview');
+</script></body>
+</html>
